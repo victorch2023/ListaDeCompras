@@ -365,10 +365,36 @@ async function clearMarks() {
   }
 }
 
+const loadingEl = document.getElementById("loading");
+let listReady = false;
+
+function openLoading() {
+  if (listReady || !loadingEl) return;
+  if (typeof loadingEl.showModal === "function" && !loadingEl.open) loadingEl.showModal();
+}
+
+function closeLoading() {
+  listReady = true;
+  if (loadingEl && loadingEl.open) loadingEl.close();
+}
+
+if (loadingEl) {
+  loadingEl.addEventListener("cancel", (event) => {
+    if (!listReady) event.preventDefault();
+  });
+}
+
 function connect() {
+  openLoading();
   watchCatalog((payload) => {
     state.connected = !payload.error;
-    if (payload.error) showBanner(payload.error);
+    if (payload.error) {
+      showBanner(payload.error);
+      const text = document.getElementById("loading-text");
+      if (!listReady && text) text.textContent = payload.error;
+    } else {
+      closeLoading();
+    }
     applySnapshot(payload);
     renderPresence();
   });
