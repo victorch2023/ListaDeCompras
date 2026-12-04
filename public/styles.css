@@ -366,7 +366,9 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
   color: white;
 }
 
-.bought:disabled { opacity: 0.28; }
+.bought:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.row.is-bought .bought:disabled { opacity: 1; }
 
 .stepper {
   display: flex;

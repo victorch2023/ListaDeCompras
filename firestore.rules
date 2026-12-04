@@ -54,7 +54,10 @@ service cloud.firestore {
 
     match /marks/{id} {
       allow read: if true;
-      allow create, update: if validMark(request.resource.data);
+      allow create: if validMark(request.resource.data)
+        && (isOwner() || request.resource.data.bought == false);
+      allow update: if validMark(request.resource.data)
+        && (isOwner() || request.resource.data.bought == resource.data.bought);
       allow delete: if true;
     }
 

@@ -1,4 +1,4 @@
-import { clearAllMarks, configured, setMark, suggestProduct, watchCatalog } from "./db.js";
+import { clearAllMarks, configured, ownerEmail, setMark, suggestProduct, watchAuth, watchCatalog } from "./db.js";
 
 "use strict";
 
@@ -13,6 +13,7 @@ const state = {
   connected: false,
   filter: "all",
   query: "",
+  owner: false,
 };
 
 const override = new Map();
@@ -226,11 +227,17 @@ function renderList() {
     bought.type = "button";
     bought.className = "bought";
     bought.dataset.action = "bought";
-    bought.disabled = !item.marked;
+    bought.disabled = !state.owner || !item.marked;
     bought.setAttribute("aria-pressed", item.bought ? "true" : "false");
     bought.setAttribute(
       "aria-label",
-      item.bought ? `Quitar comprado de ${product.name}` : `Marcar ${product.name} como comprado`
+      state.owner
+        ? item.bought
+          ? `Quitar comprado de ${product.name}`
+          : `Marcar ${product.name} como comprado`
+        : item.bought
+          ? `${product.name} está comprado`
+          : `Solo el dueño puede marcar ${product.name} como comprado`
     );
     bought.append(checkIcon());
     boughtCell.append(bought);
@@ -408,10 +415,16 @@ listEl.addEventListener("click", (event) => {
   if (!action) return;
   event.preventDefault();
   const item = viewItem(id);
-  if (action === "toggle") commit(id, !item.marked, item.qty, false);
+  if (action === "toggle") {
+    if (!state.owner && item.bought && item.marked) {
+      showBanner("Solo el dueño puede cambiar un producto ya comprado.");
+      return;
+    }
+    commit(id, !item.marked, item.qty, false);
+  }
   if (action === "plus") commit(id, true, Math.min(999, item.qty + 1));
   if (action === "minus" && item.qty > 1) commit(id, true, item.qty - 1);
-  if (action === "bought" && item.marked) commit(id, true, item.qty, !item.bought);
+  if (action === "bought" && state.owner && item.marked) commit(id, true, item.qty, !item.bought);
 });
 
 let qtyTimer;
@@ -520,5 +533,11 @@ if (!configured()) {
   document.querySelector(".sheet").hidden = true;
   document.getElementById("setup").hidden = false;
 } else {
+  watchAuth((user) => {
+    const owner = Boolean(user && user.email === ownerEmail);
+    if (owner === state.owner) return;
+    state.owner = owner;
+    render();
+  });
   connect();
 }
