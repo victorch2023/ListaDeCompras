@@ -296,8 +296,9 @@ export function setMark(id, marked, qty, bought) {
     const safeQty = Math.min(999, Math.max(1, qty));
     const ref = doc(db, "marks", id);
     if (!marked && safeQty === 1) {
-      await deleteDoc(ref);
-      delete memory.items[id];
+      const value = { marked: false, qty: 1, bought: false };
+      await setDoc(ref, value);
+      memory.items[id] = value;
     } else {
       const value = { marked: Boolean(marked), qty: safeQty, bought: Boolean(bought) && Boolean(marked) };
       await setDoc(ref, value);

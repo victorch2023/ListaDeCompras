@@ -264,7 +264,8 @@ function paint() {
   const stats = markedStats();
   markedCountEl.textContent = String(stats.products);
   summaryEl.textContent = summaryText(stats);
-  clearMarksEl.disabled = stats.products === 0;
+  clearMarksEl.hidden = !state.owner;
+  clearMarksEl.disabled = !state.owner || stats.products === 0;
   document.title = stats.pending ? `(${stats.pending}) Compras` : "Compras";
   filterAllEl.classList.toggle("is-active", state.filter === "all");
   filterMarkedEl.classList.toggle("is-active", state.filter === "marked");
@@ -362,6 +363,7 @@ async function commit(id, marked, qty, bought) {
 }
 
 async function clearMarks() {
+  if (!state.owner) return;
   override.clear();
   state.items = {};
   render();
@@ -480,6 +482,7 @@ filterMarkedEl.addEventListener("click", () => {
 });
 
 clearMarksEl.addEventListener("click", () => {
+  if (!state.owner) return;
   if (typeof dialogEl.showModal === "function") dialogEl.showModal();
   else if (window.confirm("¿Quitar todas las marcas? Los productos siguen en la lista.")) clearMarks();
 });

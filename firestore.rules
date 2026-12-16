@@ -58,7 +58,7 @@ service cloud.firestore {
         && (isOwner() || request.resource.data.bought == false);
       allow update: if validMark(request.resource.data)
         && (isOwner() || request.resource.data.bought == resource.data.bought);
-      allow delete: if true;
+      allow delete: if isOwner();
     }
 
     function validPurchase(data) {
